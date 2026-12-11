@@ -90,3 +90,7 @@ a.gb-btn { text-decoration: none; display: inline-flex; align-items: center; }
 .gb details { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 .gb details summary { cursor: pointer; color: var(--color-fg); }
 .gb details li { margin: 4px 0; }
+/* 앱 화면에서 폰 폭을 넘지 않게 (넓은 표는 그 칸 안에서만 옆으로 밀어 보기) */
+.gb { grid-template-columns: minmax(0, 1fr); }
+.gb > *, .gb-grid2 > *, .gb-card, .gb-tiles > * { min-width: 0; }
+@media (max-width: 560px) { .gb-title { font-size: 22px; } }

@@ -2,7 +2,7 @@
    현금 입력(인터넷 없으면 모아 두었다가 자동으로 보내기), PDF로 저장 */
 (function () {
   'use strict';
-  const VERSION = '2026.12.11';
+  const VERSION = '2026.12.11-2';
   const $ = (id) => document.getElementById(id);
   const LS = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
