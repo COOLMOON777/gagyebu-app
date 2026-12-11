@@ -1,0 +1,104 @@
+/* 앱 바탕: 색·글꼴·간격 (대시보드에서 쓰던 이름 그대로 정의) + 앱 화면(잠금·설정·현금 입력) + PDF 인쇄 */
+:root {
+  --font-anthropic-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "맑은 고딕", sans-serif;
+  --font-anthropic-serif: "Noto Serif KR", "Nanum Myeongjo", "Apple SD Gothic Neo", Georgia, serif;
+  --color-fg: #1f2328;
+  --color-fg-muted: #6b6f76;
+  --color-bg: #f6f5f2;
+  --color-panel: #ffffff;
+  --color-border-line: #e3e1dc;
+  --color-ok: #2f7d4f;
+  --color-bad: #c0392b;
+  --color-warn: #b26b00;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 16px; --cds-gap-xl: 24px;
+  --cds-pad-xs: 6px; --cds-pad-sm: 10px; --cds-pad-md: 12px; --cds-pad-lg: 16px;
+  --cds-radius: 10px;
+  --cds-font-size-caption: 13px; --cds-font-size-body: 15px; --cds-font-size-heading: 17px; --cds-font-size-title: 26px;
+  --cds-font-weight-medium: 600;
+  --cds-chart-grid: #ebe9e4; --cds-chart-reference: #9a9890; --cds-chart-muted: #c9c6bd;
+  --cds-surface-popover: #ffffff; --cds-border: #dcd9d2; --cds-shadow-popover: 0 4px 14px rgba(0,0,0,.12);
+  --cds-text-secondary: #6b6f76; --cds-dur-slow: .3s;
+  --accent: #2f6b4f;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); -webkit-text-size-adjust: 100%; }
+body { padding-bottom: env(safe-area-inset-bottom); }
+button, input, select { font-family: inherit; }
+.dash-select { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); color: var(--color-fg); }
+.dash-skeleton { background: linear-gradient(90deg, #efede8 25%, #f7f6f3 50%, #efede8 75%); background-size: 200% 100%; animation: gbsk 1.4s infinite; border-radius: var(--cds-radius); }
+@keyframes gbsk { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+[hidden] { display: none !important; }
+
+/* 맨 위 앱 줄 */
+.app-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 8px 14px; padding-top: calc(8px + env(safe-area-inset-top)); background: rgba(246,245,242,.95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--color-border-line); }
+.app-name { font-weight: 700; font-size: 17px; }
+.app-status { flex: 1; font-size: 12px; color: var(--color-fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-status.off { color: var(--color-warn); }
+.app-btn { font: inherit; font-size: 14px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); border-radius: 999px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+.app-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.app-main { max-width: 1100px; margin: 0 auto; padding: 16px 14px 40px; }
+.app-empty { text-align: center; color: var(--color-fg-muted); padding: 60px 20px; font-size: 15px; line-height: 1.6; }
+
+/* 덮는 화면 (잠금·설정·현금 입력) */
+.sheet { position: fixed; inset: 0; z-index: 50; background: var(--color-bg); overflow: auto; padding: 20px 18px calc(30px + env(safe-area-inset-bottom)); padding-top: calc(20px + env(safe-area-inset-top)); }
+.sheet-in { max-width: 480px; margin: 0 auto; }
+.sheet h1 { font-size: 22px; margin: 0 0 6px; }
+.sheet h2 { font-size: 17px; margin: 26px 0 8px; }
+.sheet p.help { color: var(--color-fg-muted); font-size: 14px; line-height: 1.55; margin: 6px 0 14px; }
+.sheet label.f { display: block; font-size: 14px; color: var(--color-fg-muted); margin: 16px 0 6px; }
+.sheet input[type=text], .sheet input[type=number], .sheet input[type=date], .sheet input[type=password], .sheet input[type=url] { width: 100%; font-size: 18px; padding: 12px; border: 1px solid #ccc; border-radius: 10px; background: #fff; color: var(--color-fg); }
+.sheet .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { flex: 1 0 28%; padding: 12px 0; font-size: 16px; border: 1px solid #ccc; border-radius: 10px; background: #fff; text-align: center; cursor: pointer; color: var(--color-fg); }
+.chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.big { width: 100%; margin-top: 22px; padding: 15px; font-size: 18px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; cursor: pointer; }
+.big.ghost { background: #fff; color: var(--color-fg); border: 1px solid var(--color-border-line); margin-top: 10px; }
+.big:disabled { opacity: .5; }
+.msg { margin-top: 12px; min-height: 22px; font-size: 15px; }
+.msg.ok { color: var(--color-ok); } .msg.err { color: var(--color-bad); }
+.evrow { display: flex; align-items: center; gap: 10px; margin: 18px 0 0; font-size: 15px; }
+.evrow input { width: 22px; height: 22px; margin: 0; }
+.it { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fff; border-radius: 10px; padding: 10px 12px; margin-bottom: 6px; font-size: 15px; }
+.it small { color: var(--color-fg-muted); }
+.it .wait { color: var(--color-warn); }
+.del { border: 1px solid #ddd; background: #fff; border-radius: 8px; padding: 6px 10px; font-size: 14px; color: var(--color-bad); cursor: pointer; }
+.sheet-close { float: right; font-size: 15px; border: 0; background: transparent; color: var(--color-fg-muted); padding: 6px; cursor: pointer; }
+.linkrow a { display: block; padding: 12px 14px; background: #fff; border: 1px solid var(--color-border-line); border-radius: 10px; margin-bottom: 8px; color: var(--color-fg); text-decoration: none; font-size: 15px; }
+
+/* 잠금 번호 */
+.lock { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100%; text-align: center; }
+.lock h1 { margin-bottom: 4px; }
+.dots { display: flex; gap: 14px; margin: 22px 0 10px; }
+.dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--accent); }
+.dots i.on { background: var(--accent); }
+.pad { display: grid; grid-template-columns: repeat(3, 76px); gap: 14px; margin-top: 18px; }
+.pad button { height: 64px; font-size: 26px; border-radius: 50%; border: 1px solid var(--color-border-line); background: #fff; color: var(--color-fg); cursor: pointer; }
+.pad button.txt { font-size: 15px; border: 0; background: transparent; }
+.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #222; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; z-index: 80; max-width: 90vw; }
+.print-only { display: none; }
+
+/* ── PDF로 저장 (인쇄) — 카드별 실적·항목 기간 비교·변동 지출 누적·결제 내역은 빼고 ── */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html, body { background: #fff; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .app-bar, .sheet, .toast, .gb-ctrl, .gb-hl, .gb-meta, details, .gb-btn, .gb-memo-btn,
+  #kt, #by-day, #transactions,
+  .gb-cmp-h, .gb-cmp-h + .gb-note, [data-draw="catrange"], [data-draw="catpick"], [data-draw="catlegend"], [data-draw="catcmp"] { display: none !important; }
+  .app-main { max-width: none; padding: 0; }
+  .print-only { display: block; font-size: 12px; color: #555; margin: 0 0 8px; }
+  .gb { gap: 14px; }
+  .gb-tile, .gb-card, .gb-kt-item { break-inside: avoid; border-color: #ccc; }
+  .gb-grid2 { grid-template-columns: 1fr 1fr; }
+  #by-category, #trend { grid-column: 1 / -1; }
+  .gb-table .w { display: table-cell !important; }
+  .gb-tip { display: none !important; }
+}
+
+/* 인쇄 직전: A4 폭(약 700px)으로 바꿔 그래프를 그 폭에 맞게 다시 그림 */
+.printing .app-main { width: 700px; max-width: 700px; margin: 0; padding: 0; }
+.printing #kt, .printing #by-day, .printing #transactions { display: none !important; }
+.printing .gb-grid2 { grid-template-columns: 1fr 1fr; }
+.printing #by-category, .printing #trend { grid-column: 1 / -1; }

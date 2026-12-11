@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6b4f">
+<meta name="robots" content="noindex">
+<title>가계부</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/page.css">
+</head>
+<body>
+
+<div class="app-bar">
+  <span class="app-name">가계부</span>
+  <span class="app-status" id="appStatus">—</span>
+  <button class="app-btn" id="btnInstall" type="button" hidden>홈 화면에 설치</button>
+  <button class="app-btn" id="btnPdf" type="button">PDF로 저장</button>
+  <button class="app-btn" id="btnSettings" type="button" aria-label="설정">설정</button>
+</div>
+
+<main class="app-main">
+  <p class="print-only" id="printStamp"></p>
+  <div class="app-empty" id="appEmpty" hidden>가계부 자료를 불러오는 중이에요…</div>
+
+  <div class="gb" id="gbRoot">
+    <header class="gb-head" id="top">
+      <div class="gb-top">
+        <h1 class="gb-title">가계부 — 수경·성수 <span data-draw="m_label">—</span></h1>
+        <div class="gb-ctrl">
+          <select class="dash-select gb-view" aria-label="기간">
+            <option value="cur">이번 달</option>
+          </select>
+          <button class="gb-btn" type="button" data-gb-action="cash">＋ 현금 입력</button>
+          <button class="gb-btn gb-refresh" type="button">새로고침</button>
+        </div>
+      </div>
+      <span data-draw="h_switch"></span>
+      <p class="gb-hl gb-hl-miss">할인 실적 미달 카드 <b data-draw="h_miss">—</b>장 · 가장 많이 남은 카드는 <b data-draw="h_card">—</b> (<b data-draw="h_left">—</b>원 남음)</p>
+      <p class="gb-hl gb-hl-ok" hidden>실적 목표를 정한 카드는 모두 이번 기간 목표를 채웠어요.</p>
+      <p class="gb-hl gb-hl-gap" hidden>⚠ 결제 알림이 빠진 것 같은 카드가 있어요. 아래 '카드별 실적'에서 ⚠ 표시를 확인해 주세요.</p>
+      <p class="gb-hl gb-hl-gap gb-hl-phone" hidden>⚠ <span data-draw="phone_warn">—</span> 그동안 결제가 있었는데도 안 들어왔다면, 그 폰의 MacroDroid가 멈췄는지(무료 버전 광고 기한) 확인해 주세요.</p>
+      <p class="gb-hl gb-hl-gap gb-hl-auto" hidden>⚠ <span data-draw="auto_warn">—</span></p>
+      <p class="gb-meta">마지막 알림 수경 폰 <span data-draw="last_su">—</span> · 성수 폰 <span data-draw="last_hu">—</span> · 데이터 갱신 <span data-draw="updated">—</span></p>
+    </header>
+
+    <section class="gb-tiles" id="totals">
+      <div class="gb-tile gb-tile-wide">
+        <p class="gb-tile-label">총지출 (카드·현금 + 고정)</p>
+        <p class="gb-tile-num"><b data-draw="t_total">—</b><span class="gb-unit">원</span><span class="gb-prev"><span class="gb-pm">지난달</span> <b data-draw="p_total">—</b>원</span></p>
+        <p class="gb-tile-sub"><span class="gb-pm">지난달</span> 같은 기간보다 <b data-draw="t_total_delta">—</b>원 (고정 지출은 한 달 전체끼리 비교)</p>
+      </div>
+      <div class="gb-tile">
+        <p class="gb-tile-label">고정 지출</p>
+        <p class="gb-tile-num"><b data-draw="t_fixed">—</b><span class="gb-unit">원</span><span class="gb-prev"><span class="gb-pm">지난달</span> <b data-draw="p_fixed">—</b>원</span></p>
+        <p class="gb-tile-sub">계좌 <b data-draw="t_fixed_acct">—</b>원 · 카드 보험·통신 <b data-draw="t_fixed_card">—</b>원 · 나갈 예정 <b data-draw="t_fixed_exp">—</b>원</p>
+      </div>
+      <div class="gb-tile">
+        <p class="gb-tile-label">변동 지출 (생활·외식·교통·차량·의료 등, 이벤트 제외)</p>
+        <p class="gb-tile-num"><b data-draw="t_card">—</b><span class="gb-unit">원</span><span class="gb-prev"><span class="gb-pm">지난달</span> <b data-draw="p_card">—</b>원</span></p>
+        <p class="gb-tile-sub"><span class="gb-pm">지난달</span> 같은 기간보다 <b data-draw="t_delta">—</b>원</p>
+      </div>
+      <div class="gb-tile">
+        <p class="gb-tile-label">주거·공과금</p>
+        <p class="gb-tile-num"><b data-draw="t_util">—</b><span class="gb-unit">원</span><span class="gb-prev"><span class="gb-pm">지난달</span> <b data-draw="p_util">—</b>원</span></p>
+        <p class="gb-tile-sub">관리비 <b data-draw="t_util_acct">—</b>원 · 전기·가스·수도 <b data-draw="t_util_card">—</b>원 · 나갈 예정 <b data-draw="t_util_exp">—</b>원</p>
+        <p class="gb-tile-sub"><span class="gb-pm">지난달</span>(<b data-draw="t_util_prev">—</b>원)보다 <b data-draw="t_util_delta">—</b>원</p>
+      </div>
+      <div class="gb-tile">
+        <p class="gb-tile-label">이벤트 지출</p>
+        <p class="gb-tile-num"><b data-draw="t_event">—</b><span class="gb-unit">원</span><span class="gb-prev"><span class="gb-pm">지난달</span> <b data-draw="p_event">—</b>원</span></p>
+        <p class="gb-tile-sub"><b data-draw="t_event_n">—</b>건 · 그 달에만 크게 나간 돈 (변동 지출에서 뺌)</p>
+      </div>
+      <div class="gb-tile">
+        <p class="gb-tile-label">성수 (카드·현금)</p>
+        <p class="gb-tile-num"><b data-draw="t_hu">—</b><span class="gb-unit">원</span><span class="gb-prev"><span class="gb-pm">지난달</span> <b data-draw="p_hu">—</b>원</span></p>
+        <p class="gb-tile-sub"><span class="gb-pm">지난달</span> 같은 기간보다 <b data-draw="t_hu_delta">—</b>원</p>
+      </div>
+      <div class="gb-tile">
+        <p class="gb-tile-label">수경 (카드·현금)</p>
+        <p class="gb-tile-num"><b data-draw="t_su">—</b><span class="gb-unit">원</span><span class="gb-prev"><span class="gb-pm">지난달</span> <b data-draw="p_su">—</b>원</span></p>
+        <p class="gb-tile-sub"><span class="gb-pm">지난달</span> 같은 기간보다 <b data-draw="t_su_delta">—</b>원</p>
+      </div>
+      <div class="gb-tile gb-tile-wide">
+        <p class="gb-tile-label">카드 결제 합계 (현금 제외) · <span data-draw="pay_label">—</span></p>
+        <div data-draw="paybox"></div>
+        <p class="gb-tile-sub">이 달에 일시불로 쓴 금액(할인 반영) + 다음 달에 내야 할 할부금이에요. 다음 달 카드 결제일에 통장에서 빠져나가는 금액이라, 그만큼 잔고를 맞춰 두면 돼요. 연회비·이자처럼 명세서에만 나오는 금액은 조금 다를 수 있어요.</p>
+      </div>
+    </section>
+
+    <section class="gb-sec" id="kt">
+      <h2 class="gb-h2">카드별 실적 (KT 통신비·자동이체 할인, 쿠팡 적립)</h2>
+      <p class="gb-note">달력 한 달(1일~말일) 기준. 실적제외 표시된 결제는 빼고, 취소는 차감해요. 목표·할인액은 시트 '카드' 탭에서 바꿀 수 있어요.</p>
+      <div class="gb-kt dash-skeleton" data-draw="kt"></div>
+    </section>
+
+    <section class="gb-grid2">
+      <div class="gb-card" id="by-category">
+        <h3>항목별 지출</h3>
+        <p class="gb-note">카드·현금과 고정 지출을 합친 금액</p>
+        <p class="gb-legend"><span><i class="gb-sw gb-sw-0"></i>카드</span><span><i class="gb-sw gb-sw-m"></i>고정</span></p>
+        <div class="gb-chart dash-skeleton" data-draw="cats"></div>
+        <h3 class="gb-cmp-h">항목 골라 기간 비교</h3>
+        <p class="gb-note">From을 고르면 To는 3개월째로 자동으로 맞춰져요(To는 따로 바꿀 수도 있어요). 체크한 항목의 달마다 금액(카드·현금 + 고정)을 나란히 보여 주고, 이번 달은 오늘까지 쓴 금액이에요.</p>
+        <div class="gb-range" data-draw="catrange"></div>
+        <div class="gb-picks" data-draw="catpick"></div>
+        <p class="gb-legend" data-draw="catlegend"></p>
+        <div class="gb-chart gb-chart-cmp" data-draw="catcmp"></div>
+      </div>
+      <div class="gb-card" id="by-day">
+        <h3>변동 지출 누적 — 이 달 vs 전 달</h3>
+        <p class="gb-note">1일부터 그날까지 쓴 변동 지출(생활·외식·교통·의료 등, 고정·주거·이벤트 제외)을 쌓은 선이에요. 이 달 선이 전 달 선보다 위에 있으면 지난달보다 빨리 쓰고 있다는 뜻이에요.</p>
+        <p class="gb-legend"><span><i class="gb-sw gb-sw-0"></i>이 달</span><span><i class="gb-sw gb-sw-m"></i>전 달 (점선)</span></p>
+        <div class="gb-chart dash-skeleton" data-draw="days"></div>
+      </div>
+    </section>
+
+    <section class="gb-card" id="transactions">
+      <h3>결제 내역</h3>
+      <p class="gb-note">선택한 달의 카드 결제·현금, 최신순 · 항목(미분류 포함)이나 메모를 바꾸려면 그 줄의 ✎를 누르세요. 항목 버튼을 고르고 저장하면 돼요</p>
+      <input class="gb-search" type="search" placeholder="가맹점·카드·항목 검색" aria-label="결제 내역 검색">
+      <div class="gb-tablebox">
+        <table class="gb-table">
+          <thead><tr>
+            <th>일시</th><th>카드</th><th>가맹점</th><th>항목</th><th class="w">세부</th><th class="w">구분</th><th>메모</th><th class="n">금액</th>
+          </tr></thead>
+          <tbody data-draw="txrows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="gb-grid2">
+      <div class="gb-card" id="fixed">
+        <h3>고정 지출</h3>
+        <p class="gb-note">계좌로 나가는 돈 + 카드로 나가는 보험료·통신비 · '(예정)'은 이번 달 아직 안 빠져나간 것을 지난달 금액으로 미리 잡은 거예요 · 계좌 항목은 시트 '고정지출' 탭에서 바꿀 수 있어요</p>
+        <table class="gb-table">
+          <thead><tr><th>이름</th><th>항목</th><th class="w">세부</th><th class="n">금액</th></tr></thead>
+          <tbody data-draw="fixedrows"></tbody>
+          <tfoot><tr><td>합계</td><td></td><td class="w"></td><td class="n"><b data-draw="fixed_total">—</b></td></tr></tfoot>
+        </table>
+      </div>
+      <div class="gb-card" id="util">
+        <h3>주거·공과금</h3>
+        <p class="gb-note">관리비(계좌) + 전기·가스·수도(카드) · '(예정)'은 이번 달 아직 안 나간 전기·가스를 지난달 금액으로 미리 잡은 거예요 · 수도는 두 달에 한 번이라 나간 달에만 잡혀요</p>
+        <table class="gb-table">
+          <thead><tr><th>이름</th><th>세부</th><th class="n">금액</th></tr></thead>
+          <tbody data-draw="utilrows"></tbody>
+          <tfoot><tr><td>합계</td><td></td><td class="n"><b data-draw="util_total">—</b></td></tr></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section class="gb-grid2">
+      <div class="gb-card" id="events">
+        <div class="gb-top"><h3>이벤트 지출</h3><a class="gb-btn" data-gb-link="event" href="#" target="_blank" rel="noopener">이벤트 표시 · 메모 적기</a></div>
+        <p class="gb-note">그 달에만 크게 나간 지출이에요. 변동 지출에서 빼고 여기 따로 모아요. 1년에 한 번 내는 것(자동차 보험 등)은 자동으로 들어오고, 나머지는 '이벤트 표시 · 메모 적기'에서 골라 메모를 적을 수 있어요.</p>
+        <table class="gb-table">
+          <thead><tr><th class="w">날짜</th><th>어디서</th><th>메모</th><th class="w">카드</th><th class="n">금액</th></tr></thead>
+          <tbody data-draw="eventrows"></tbody>
+          <tfoot><tr><td class="w">합계</td><td></td><td></td><td class="w"></td><td class="n"><b data-draw="event_total">—</b></td></tr></tfoot>
+        </table>
+      </div>
+      <div class="gb-card" id="mom">
+        <div class="gb-top"><h3>어머님께 보낸 것</h3><div class="gb-ctrl"><a class="gb-btn" data-gb-link="momadd" href="#" target="_blank" rel="noopener">＋ 직접 적기</a><a class="gb-btn" href="https://docs.google.com/spreadsheets/d/1DubiUoZ9fnyPCyGt93jBUCda_BhE7cZzoV1mnaBpuu8/edit" target="_blank" rel="noopener">주문 시트 열기</a></div></div>
+        <p class="gb-note">쿠팡·네이버·롯데온에서 어머님 댁으로 보낸 주문이에요. 카드 사용액에서 빼지 않고, 얼마나 보냈는지만 따로 보여요. 매달 Aside가 시트에 적어 넣고, '＋ 직접 적기'로 바로 적을 수도 있어요.</p>
+        <p class="gb-mom-sum">이 달 <b data-draw="mom_total">—</b>원 · <b data-draw="mom_n">—</b>건</p>
+        <table class="gb-table">
+          <thead><tr><th class="w">주문일</th><th>물품</th><th class="w">쇼핑몰</th><th class="n">금액</th></tr></thead>
+          <tbody data-draw="momrows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="gb-grid2">
+      <div class="gb-card" id="trend">
+        <h3>월별 지출 추이</h3>
+        <p class="gb-note">최근 12개월, 카드 + 고정</p>
+        <p class="gb-legend"><span><i class="gb-sw gb-sw-0"></i>카드</span><span><i class="gb-sw gb-sw-m"></i>고정</span></p>
+        <div class="gb-chart dash-skeleton" data-draw="trend"></div>
+      </div>
+    </section>
+
+    <details>
+      <summary>숫자는 이렇게 계산해요</summary>
+      <ul>
+        <li>결제 알림(문자·알림톡·앱 알림)이 오면 몇 초 안에 구글 시트에 쌓이고, 이 앱은 열 때와 1분마다, 그리고 '새로고침'을 누를 때 최신 내용을 읽어요. 인터넷이 안 될 때는 마지막으로 받은 내용을 보여 줘요.</li>
+        <li>KT 실적은 달력 월 기준으로 계산해요. 알림 속 '누적' 금액은 카드사의 결제기간 기준이라 실적과 다를 수 있어 참고로만 보여 줘요.</li>
+        <li>카드사마다 실적에서 빠지는 결제가 달라요. 카드사 실적상세내역 기준으로 삼성카드는 전기·가스·국민연금을 빼고(KT 통신요금은 인정), 국민카드는 KT 통신요금 자동납부를, 롯데카드는 상품권과 KT 자동납부를 빼요. 그 밖에 시트 '분류규칙' 탭 '실적제외'에 Y를 적으면 그 가맹점은 모든 카드에서 실적에서 빠져요.</li>
+        <li>고정 지출은 매달 전액을 그 달 지출로 잡아요. '(예정)'은 같은 카드에서 같은 종류(통신, 보험은 회사별)가 이번 달에 아직 안 나갔을 때만 잡아요.</li>
+        <li>카드 칸의 큰 숫자는 그 카드로 쓴 전체 금액(카드사 이용내역과 같은 금액), 그 아래가 실적이에요. 지난달 실적을 채운 카드는 이번 달 KT 요금에서 할인액(시트 '카드' 탭)만큼 빼고, 지출 합계·항목별·결제 내역은 할인 뒤 실제 청구 금액으로 보여 줘요.</li>
+        <li>성수 삼성카드(삼성 iD 달달할인)는 지난달 실적 구간에 따라 결제일할인을 계산해요. 50만 이상이면 생활요금(보험·렌탈) 10% 월 12,000원, 할인점·주유·의료 5% 월 5,000원, 쿠팡 와우 같은 멤버십 50% 월 5,000원까지. 100만 이상이면 앞의 두 한도가 23,000원·10,000원으로 올라가요. 한도는 결제한 순서대로 채워요.</li>
+        <li>카드사 알림 속 '누적' 금액이 앞뒤 결제로 맞지 않으면, 그 사이에 알림이 안 온 결제가 있다고 보고 ⚠로 알려 드려요. 카드사 이용내역에서 확인해 시트에 추가하면 사라져요.</li>
+        <li>알림이 오지 않은 결제(알림을 꺼 둔 카드, 현금)는 보이지 않아요. 시트 '거래' 탭에 직접 한 줄 추가하면 함께 계산돼요.</li>
+      </ul>
+    </details>
+  </div>
+</main>
+
+<!-- 처음 설정 -->
+<div class="sheet" id="setupSheet" hidden>
+  <div class="sheet-in">
+    <h1>가계부 연결</h1>
+    <p class="help">처음 한 번만 하면 돼요. 받은 <b>연결 링크</b>로 열었다면 아래 두 칸이 이미 채워져 있어요.</p>
+    <label class="f" for="cfgUrl">서버 주소 (구글 웹앱 주소, …/exec)</label>
+    <input id="cfgUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+    <label class="f" for="cfgKey">접속 비밀번호</label>
+    <input id="cfgKey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="가족끼리만 아는 비밀번호">
+    <label class="f">이 기기는 누가 쓰나요? (현금 입력할 때 기본으로 골라져요)</label>
+    <div class="row" id="cfgWho"></div>
+    <button class="big" id="cfgSave" type="button">연결하기</button>
+    <div class="msg" id="cfgMsg"></div>
+  </div>
+</div>
+
+<!-- 잠금 번호 만들기 / 풀기 -->
+<div class="sheet" id="lockSheet" hidden>
+  <div class="lock">
+    <h1 id="lockTitle">잠금 번호</h1>
+    <p class="help" id="lockHelp">4자리를 눌러 주세요</p>
+    <div class="dots" id="lockDots"><i></i><i></i><i></i><i></i></div>
+    <div class="pad" id="lockPad"></div>
+  </div>
+</div>
+
+<!-- 현금 입력 -->
+<div class="sheet" id="cashSheet" hidden>
+  <div class="sheet-in">
+    <button class="sheet-close" type="button" data-close="cashSheet">닫기 ✕</button>
+    <h1>현금 쓴 것 적기</h1>
+    <label class="f">누가</label>
+    <div class="row" id="cashWho"></div>
+    <label class="f" for="cashAmt">금액 (원)</label>
+    <input id="cashAmt" type="number" inputmode="numeric" placeholder="예: 15000">
+    <label class="f" for="cashPlace">어디서 / 무엇을</label>
+    <input id="cashPlace" type="text" placeholder="예: 시장 채소, 붕어빵">
+    <label class="f">항목</label>
+    <div class="row" id="cashCat"></div>
+    <label class="f" for="cashDate">날짜</label>
+    <input id="cashDate" type="date">
+    <label class="evrow"><input id="cashEv" type="checkbox"> 이벤트로 표시 (그 달에만 크게 나간 돈 · 생활비와 따로 봐요)</label>
+    <input id="cashEvMemo" type="text" placeholder="이벤트 메모 (예: 조카 결혼 축의금)" hidden style="margin-top:8px">
+    <button class="big" id="cashSave" type="button">저장</button>
+    <div class="msg" id="cashMsg"></div>
+    <h2>최근 현금 기록</h2>
+    <div id="cashRecent"><small>불러오는 중…</small></div>
+  </div>
+</div>
+
+<!-- 설정 -->
+<div class="sheet" id="setSheet" hidden>
+  <div class="sheet-in">
+    <button class="sheet-close" type="button" data-close="setSheet">닫기 ✕</button>
+    <h1>설정</h1>
+    <p class="help" id="setInfo"></p>
+    <h2>이 기기 사용자</h2>
+    <div class="row" id="setWho"></div>
+    <h2>잠금 번호</h2>
+    <button class="big ghost" id="setPin" type="button">잠금 번호 바꾸기</button>
+    <button class="big ghost" id="setPinOff" type="button">잠금 끄기</button>
+    <h2>시트에서 직접 고치기 (인터넷 필요)</h2>
+    <div class="linkrow">
+      <a data-gb-link="event" href="#" target="_blank" rel="noopener">이벤트 표시 · 메모 적기</a>
+      <a data-gb-link="momadd" href="#" target="_blank" rel="noopener">어머님께 보낸 것 직접 적기</a>
+    </div>
+    <h2>다른 기기 연결</h2>
+    <p class="help">아래 버튼으로 연결 링크를 복사해 카카오톡 '나와의 채팅' 등으로 보내고, 그 기기에서 링크를 열면 바로 연결돼요. 비밀번호가 들어 있으니 가족에게만 보내 주세요.</p>
+    <button class="big ghost" id="setCopyLink" type="button">연결 링크 복사</button>
+    <h2>연결 끊기</h2>
+    <button class="big ghost" id="setReset" type="button">이 기기에서 연결 지우기</button>
+    <div class="msg" id="setMsg"></div>
+    <p class="help" id="setVer"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="js/d3.min.js"></script>
+<script src="js/dash.js"></script>
+<script src="js/page.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
